@@ -1,0 +1,40 @@
+# Roadmap
+
+Planned work for this personal project, in rough priority order. Each item is
+tracked as a GitHub issue; this file is the readable summary. Items move to
+"Done" only when the code and tests actually land — nothing here is claimed
+before it exists.
+
+## Next
+
+- [ ] **Sentence-transformers embedding option** — wire an optional
+  `embed_fn` backed by sentence-transformers into `HybridRetriever`, keeping
+  TF-IDF as the dependency-free default, and compare both with the
+  evaluation harness before recommending either.
+- [ ] **LLM-as-judge groundedness comparison** — score the same golden cases
+  with the current citation/overlap heuristic and an LLM judge, and report
+  where they disagree instead of assuming either is ground truth.
+- [ ] **CI workflow** — run the full `pytest -v` suite on push and pull
+  request so the test count in the README is enforced, not just stated.
+- [ ] **Docker Compose demo** — one command to bring up the gateway, mock
+  downstream, and mock providers from `DEMO.md` instead of three terminals.
+
+## Later
+
+- [ ] **Persistent vector store** — optional on-disk index so retrieval
+  survives restarts, with the in-memory index kept for tests.
+- [ ] **Structured audit-log viewer** — small CLI to filter the HITL audit
+  JSONL by tool, risk level, and decision.
+- [ ] **Per-tenant cost dashboard data** — export the observability metrics
+  summary as JSON for charting route-level latency and cost.
+- [ ] **More golden cases** — grow the evaluation set from failure examples,
+  including adversarial queries (injection attempts, out-of-scope questions).
+
+## Done
+
+- [x] MCP server with strict validation, role-authorization gateway,
+  streaming PII redaction, token-aware model router with fallback.
+- [x] Extension layers: guardrails, hybrid RAG with citations, evaluation
+  harness, human-in-the-loop approvals with audit log, observability.
+- [x] Runnable end-to-end demo (`examples/demo.py`) and architecture /
+  evaluation documentation (`docs/`).

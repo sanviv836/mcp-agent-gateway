@@ -16,8 +16,8 @@ Personal project demonstrating production-style patterns for LLM agents: MCP too
 | RAG + evaluation | `extensions/agent_gateway_ext/rag.py`, `evaluation.py` | BM25 + TF-IDF reciprocal-rank fusion with citations; precision@k and groundedness on a golden set |
 | HITL + observability | `extensions/agent_gateway_ext/hitl.py`, `observability.py` | Risk-tiered approval gate with append-only audit log; spans plus p95/latency/cost metrics |
 
-**Tests:** 52 passing — gateway/router suites plus 21 extension tests, all run by one `pytest -v` from the repo root (also in CI).
-**Demo:** see [DEMO.md](DEMO.md) for a 5-minute walkthrough.
+**Tests:** 52 passing — gateway/router suites plus 21 extension tests, all run by one `pytest -v` from the repo root.
+**Demo:** run `python examples/demo.py` for a no-network end-to-end walkthrough, or see [DEMO.md](DEMO.md) for the 5-minute guided version. Design notes live in [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md); planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Honest scope
 
-Personal project with mock providers and clearly labelled demonstration credentials. Retrieval defaults to dependency-free TF-IDF (an embeddings interface allows swapping in sentence-transformers); groundedness is a citation/overlap heuristic, not a trained judge. Production deployment would additionally need real authentication, secret management, distributed rate limiting, and provider tokenizers — see the roadmap notes at the end of this README.
+Personal project with mock providers and clearly labelled demonstration credentials. Retrieval defaults to dependency-free TF-IDF (an embeddings interface allows swapping in sentence-transformers); groundedness is a citation/overlap heuristic, not a trained judge. Production deployment would additionally need real authentication, secret management, distributed rate limiting, and provider tokenizers — see [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -48,9 +48,12 @@ Personal project with mock providers and clearly labelled demonstration credenti
 
 ```text
 mcp-agent-gateway/
-├── .github/
-│   └── workflows/
-│       └── tests.yml
+├── docs/
+│   ├── architecture.md
+│   └── evaluation.md
+├── examples/
+│   ├── demo.py             # runnable end-to-end demo, no network/keys
+│   └── README.md
 ├── task1_mcp_server/
 │   ├── __init__.py
 │   ├── server.py
@@ -83,6 +86,7 @@ mcp-agent-gateway/
 ├── LICENSE
 ├── pytest.ini
 ├── requirements.txt
+├── ROADMAP.md
 └── README.md
 ```
 

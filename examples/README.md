@@ -1,0 +1,31 @@
+# Examples
+
+Small, runnable scripts that exercise the gateway layers locally — no
+network calls and no API keys required.
+
+## `demo.py`
+
+End-to-end walkthrough of the extension layers in `extensions/`:
+
+1. **Input guardrails** — a prompt-injection attempt is blocked and PII in a
+   normal question is redacted before it reaches the model.
+2. **Hybrid RAG** — BM25 + TF-IDF retrieval fused with reciprocal-rank
+   fusion, returning chunks with `[doc_id:chunk]` citations.
+3. **Evaluation harness** — golden cases scored for precision@k,
+   groundedness, expected-substring hits, latency, and cost, printed as a
+   Markdown report.
+4. **Human-in-the-loop** — a low-risk read auto-approves while a high-risk
+   refund pauses for a human decision, with both written to the audit log.
+
+Run from the repository root:
+
+```bash
+python examples/demo.py
+```
+
+Expected output ends with an evaluation report table and
+`Demo complete. Run \`pytest -v\` for the full test suite.`
+
+The documents and tool calls in the demo are synthetic. This is a personal
+project demonstrating production patterns with mock providers — see the
+"Honest scope" section of the main [README](../README.md).

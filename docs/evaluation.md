@@ -1,0 +1,86 @@
+# Evaluation
+
+How the evaluation harness in `extensions/agent_gateway_ext/evaluation.py`
+works, what each metric does and does not prove, and how to use it to gate a
+change (a new chunk size, an embedding model, a prompt edit) before adopting
+it.
+
+## The idea
+
+Retrieval and prompt changes are easy to make and hard to judge by eye. The
+harness turns "this feels better" into a repeatable measurement: a fixed set
+of **golden cases** runs against the system under test, and every case is
+scored the same way every time. A change that improves the mean scores
+without hurting latency or cost is a candidate to keep; one that regresses
+is caught before it ships.
+
+## Golden cases
+
+```python
+GoldenCase(
+    case_id="refund-timeline",
+    query="refund timeline",
+    relevant_doc_ids={"refund-policy"},   # documents that should be retrieved
+    expected_substrings=["30 days"],       # facts the answer should contain
+)
+```
+
+Cases are deliberately small and factual. Each one names the documents a
+good retriever should surface and the substrings a correct answer should
+contain, so a failure points at retrieval, generation, or both.
+
+## System-under-test contract
+
+The harness takes any callable with this shape, so the same cases can score
+the local retriever today and a full agent pipeline later:
+
+```python
+def system(query: str) -> dict:
+    return {
+        "answer": str,                  # final answer text, with citations
+        "retrieved_doc_ids": list[str], # in ranked order
+        "source_texts": list[str],      # text of the retrieved chunks
+        "cost_usd": float,              # optional; provider cost for this case
+    }
+```
+
+Latency is measured by the harness around the call, so systems cannot
+under-report it.
+
+## Metrics
+
+| Metric | Definition | What it catches |
+|---|---|---|
+| Precision@k | Fraction of the top-k retrieved documents that are in the case's relevant set | Retriever returning plausible-but-wrong documents |
+| Groundedness | 0.5 for carrying a `[doc:chunk]` citation + 0.5 × token overlap between answer and sources | Uncited claims and answers that drift from the retrieved text |
+| Substring hits | Expected facts present in the answer (case-insensitive) | Correct retrieval but the key fact dropped in generation |
+| Latency | Wall-clock milliseconds per case, averaged | A quality gain bought with unacceptable slowness |
+| Cost | Sum of per-case `cost_usd` | A change that quietly multiplies provider spend |
+
+`EvaluationReport.to_markdown()` renders the means plus a per-case table, so
+a report can be pasted into a pull request or an issue for review.
+
+## Honest limits
+
+- **Groundedness is a heuristic, not a judge.** Citation presence plus token
+  overlap will reward an answer that copies source words without being
+  correct, and penalise a correct paraphrase. It is useful as a regression
+  signal across runs of the *same* system; it is not evidence of factuality
+  on its own. Validating it against human labels (and comparing with an
+  LLM-as-judge) is tracked in the [roadmap](../ROADMAP.md).
+- **Precision@k needs labelled relevance.** With a handful of golden cases
+  the mean moves in coarse steps. The metric gets more trustworthy as cases
+  are added from real failure examples.
+- **Substring checks are brittle by design.** They verify a specific fact
+  survived generation; they say nothing about tone, completeness, or
+  reasoning.
+
+## Using it as a gate
+
+1. Add a golden case for every retrieval or answer failure you find.
+2. Run the harness before and after a change (`python examples/demo.py`
+   shows the report format end to end).
+3. Keep the change only if precision@k and groundedness do not regress and
+   latency/cost stay within budget.
+4. Paste the Markdown report into the commit or PR description so the
+   decision is reviewable later.
