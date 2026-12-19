@@ -60,6 +60,32 @@ under-report it.
 `EvaluationReport.to_markdown()` renders the means plus a per-case table, so
 a report can be pasted into a pull request or an issue for review.
 
+## Comparing embedding backends
+
+`compare_embedding_backends()` in `extensions/agent_gateway_ext/embeddings.py`
+runs the same golden cases through several retrieval backends and renders
+one Markdown table (mean precision@k, groundedness, latency per backend):
+
+```python
+from agent_gateway_ext.embeddings import (
+    SentenceTransformerEmbedder, compare_embedding_backends)
+
+print(compare_embedding_backends(
+    documents, cases,
+    {"TF-IDF (default)": None,
+     "sentence-transformers": SentenceTransformerEmbedder()},
+    k=1))
+```
+
+`python examples/compare_embeddings.py` runs this on a small hand-written
+corpus; the sentence-transformers row appears only when the optional
+dependency is installed (`pip install -r requirements-embeddings.txt`).
+That corpus is a method demonstration, not a benchmark: with a handful of
+cases the means move in coarse steps, so neither backend is recommended
+from it. The point is that the swap is measured on labelled cases —
+including paraphrase queries with no keyword overlap, where TF-IDF scores
+zero by construction — before it is adopted.
+
 ## Honest limits
 
 - **Groundedness is a heuristic, not a judge.** Citation presence plus token

@@ -2,7 +2,8 @@
 
 Embeddings interface: any callable text -> list[float] can be injected;
 the default is a dependency-free TF-IDF vectorizer so the project runs
-anywhere. Swap in sentence-transformers by passing embed_fn.
+anywhere. For a sentence-transformers backend see embeddings.py
+(SentenceTransformerEmbedder) and pass it as embed_fn.
 """
 from __future__ import annotations
 
@@ -73,7 +74,16 @@ class HybridRetriever:
         n = len(self.chunks)
         self._avg_len = (sum(sum(c.values()) for c in self._tf) / n) if n else 0.0
         if self.embed_fn:
-            self._vectors = [self.embed_fn(c.text) for c in self.chunks]
+            texts = [c.text for c in self.chunks]
+            embed_batch = getattr(self.embed_fn, "embed_batch", None)
+            if callable(embed_batch):
+                self._vectors = embed_batch(texts)
+            else:
+                self._vectors = [self.embed_fn(t) for t in texts]
+            dims = {len(v) for v in self._vectors}
+            if len(dims) > 1:
+                raise ValueError(
+                    f"embed_fn returned inconsistent dimensions: {sorted(dims)}")
         return n
 
     def _idf(self, term: str) -> float:
@@ -93,9 +103,16 @@ class HybridRetriever:
             scores.append(score)
         return scores
 
-    def _tfidf_scores(self, query_terms: list[str]) -> list[float]:
+    def _vector_scores(self, query: str, query_terms: list[str]) -> list[float]:
         if self.embed_fn and self._vectors:
-            qv = self.embed_fn(" ".join(query_terms))
+            # Pass the original query text, not tokenized terms: semantic
+            # embedding models use word order and casing cues that
+            # tokenization would strip.
+            qv = self.embed_fn(query)
+            if len(qv) != len(self._vectors[0]):
+                raise ValueError(
+                    f"embed_fn query dimension {len(qv)} does not match "
+                    f"indexed dimension {len(self._vectors[0])}")
             return [self._cosine(qv, v) for v in self._vectors]
         q_counts = Counter(query_terms)
         q_vec = {t: c * self._idf(t) for t, c in q_counts.items() if self._df[t]}
@@ -119,7 +136,7 @@ class HybridRetriever:
             return []
         terms = tokenize(query)
         fused: dict[int, float] = {}
-        for scores in (self._bm25_scores(terms), self._tfidf_scores(terms)):
+        for scores in (self._bm25_scores(terms), self._vector_scores(query, terms)):
             ranked = sorted(range(len(scores)), key=lambda i: -scores[i])
             for rank, idx in enumerate(ranked):
                 if scores[idx] > 0:

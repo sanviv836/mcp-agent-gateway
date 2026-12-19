@@ -55,10 +55,13 @@ expensive or irreversible:
 ## Key design choices
 
 - **Dependency-free retrieval by default.** TF-IDF vectors keep the project
-  runnable anywhere; `HybridRetriever` accepts an `embed_fn` so
-  sentence-transformers (or any embedding model) can be swapped in without
-  changing callers. See [evaluation.md](evaluation.md) for how a swap would
-  be measured before adopting it.
+  runnable anywhere; `HybridRetriever` accepts an `embed_fn`, and
+  `embeddings.py` provides an optional sentence-transformers backend behind
+  that interface (lazy import, so the heavy dependency stays optional).
+  The original query text is passed to the embedder, not tokenized terms,
+  and inconsistent embedding dimensions fail loudly at index/query time.
+  See [evaluation.md](evaluation.md) for how backends are compared on the
+  same golden cases before either is recommended.
 - **Reciprocal-rank fusion instead of score blending.** BM25 and TF-IDF
   scores live on different scales; fusing ranks avoids hand-tuned weights
   that break when the corpus changes.

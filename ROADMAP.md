@@ -7,10 +7,6 @@ before it exists.
 
 ## Next
 
-- [ ] **Sentence-transformers embedding option** — wire an optional
-  `embed_fn` backed by sentence-transformers into `HybridRetriever`, keeping
-  TF-IDF as the dependency-free default, and compare both with the
-  evaluation harness before recommending either.
 - [ ] **LLM-as-judge groundedness comparison** — score the same golden cases
   with the current citation/overlap heuristic and an LLM judge, and report
   where they disagree instead of assuming either is ground truth.
@@ -38,3 +34,8 @@ before it exists.
   harness, human-in-the-loop approvals with audit log, observability.
 - [x] Runnable end-to-end demo (`examples/demo.py`) and architecture /
   evaluation documentation (`docs/`).
+- [x] Sentence-transformers embedding option — optional backend in
+  `extensions/agent_gateway_ext/embeddings.py` behind the `embed_fn`
+  interface, TF-IDF kept as the dependency-free default, with
+  `compare_embedding_backends()` and `examples/compare_embeddings.py` to
+  score both on the same golden cases before recommending either.

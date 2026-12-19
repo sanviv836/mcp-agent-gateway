@@ -8,7 +8,7 @@ Run from repo root after: `python3.11 -m venv .venv && source .venv/bin/activate
 ```bash
 pytest -v
 ```
-Expected: 52 tests pass (gateway/router suites + 21 extension tests).
+Expected: 61 tests pass (gateway/router suites + 30 extension tests).
 Say: "Every layer — validation, authorization, redaction, rate limiting, fallback, RAG, eval, HITL — has tests for its failure mode, not just the happy path."
 
 ## 0:45–1:30 — MCP server validation (Task 1)

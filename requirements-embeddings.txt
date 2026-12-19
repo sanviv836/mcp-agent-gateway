@@ -1,0 +1,4 @@
+# Optional: only for the sentence-transformers embedding backend
+# (extensions/agent_gateway_ext/embeddings.py). Pulls in torch, so it is
+# deliberately not part of requirements.txt; TF-IDF is the default.
+sentence-transformers>=3.0

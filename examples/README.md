@@ -26,6 +26,18 @@ python examples/demo.py
 Expected output ends with an evaluation report table and
 `Demo complete. Run \`pytest -v\` for the full test suite.`
 
+## `compare_embeddings.py`
+
+Scores TF-IDF (default) and, when the optional dependency is installed
+(`pip install -r requirements-embeddings.txt`), the sentence-transformers
+backend on the same golden cases with the evaluation harness, printing a
+Markdown comparison table. Small hand-written corpus — a method
+demonstration, not a benchmark claim.
+
+```bash
+python examples/compare_embeddings.py
+```
+
 The documents and tool calls in the demo are synthetic. This is a personal
 project demonstrating production patterns with mock providers — see the
 "Honest scope" section of the main [README](../README.md).
