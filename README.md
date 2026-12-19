@@ -16,7 +16,7 @@ Personal project demonstrating production-style patterns for LLM agents: MCP too
 | RAG + evaluation | `extensions/agent_gateway_ext/rag.py`, `evaluation.py` | BM25 + TF-IDF reciprocal-rank fusion with citations; precision@k and groundedness on a golden set |
 | HITL + observability | `extensions/agent_gateway_ext/hitl.py`, `observability.py` | Risk-tiered approval gate with append-only audit log; spans plus p95/latency/cost metrics |
 
-**Tests:** 61 passing — gateway/router suites plus 30 extension tests, all run by one `pytest -v` from the repo root.
+**Tests:** 69 passing — gateway/router suites plus 38 extension tests, all run by one `pytest -v` from the repo root.
 **Demo:** run `python examples/demo.py` for a no-network end-to-end walkthrough, or see [DEMO.md](DEMO.md) for the 5-minute guided version. Design notes live in [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md); planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Honest scope
 
-Personal project with mock providers and clearly labelled demonstration credentials. Retrieval defaults to dependency-free TF-IDF, with an optional sentence-transformers backend (`extensions/agent_gateway_ext/embeddings.py`, install via `requirements-embeddings.txt`) that can be compared against TF-IDF with the evaluation harness (`python examples/compare_embeddings.py`); groundedness is a citation/overlap heuristic, not a trained judge. Production deployment would additionally need real authentication, secret management, distributed rate limiting, and provider tokenizers — see [ROADMAP.md](ROADMAP.md).
+Personal project with mock providers and clearly labelled demonstration credentials. Retrieval defaults to dependency-free TF-IDF, with an optional sentence-transformers backend (`extensions/agent_gateway_ext/embeddings.py`, install via `requirements-embeddings.txt`) that can be compared against TF-IDF with the evaluation harness (`python examples/compare_embeddings.py`); groundedness is a citation/overlap heuristic, not a trained judge — `compare_groundedness_judges()` (`extensions/agent_gateway_ext/judge.py`, demo: `python examples/compare_judges.py`) scores the same answers with an external judge callable and queues disagreements for human review instead of trusting either signal. Production deployment would additionally need real authentication, secret management, distributed rate limiting, and provider tokenizers — see [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -53,6 +53,8 @@ mcp-agent-gateway/
 │   └── evaluation.md
 ├── examples/
 │   ├── demo.py             # runnable end-to-end demo, no network/keys
+│   ├── compare_embeddings.py
+│   ├── compare_judges.py
 │   └── README.md
 ├── task1_mcp_server/
 │   ├── __init__.py
@@ -589,6 +591,7 @@ no extra dependencies.
 | Module | What it does |
 |---|---|
 | `evaluation.py` | Golden-dataset runner, retrieval precision@k, groundedness scoring (citation presence + source overlap), latency/cost tracking, Markdown report |
+| `judge.py` | Heuristic-vs-judge groundedness comparison: any judge callable (LLM-as-judge or human labels), agreement rate, disagreement queue for review, out-of-range judge scores rejected not clamped |
 | `guardrails.py` | Input validation, prompt-injection pattern detection, PII redaction (email/SSN/card/phone), output policy checks (secret leaks, required citations), agent state-machine invalid-transition prevention |
 | `rag.py` | Chunking with overlap, TF-IDF vector retrieval (injectable `embed_fn`), BM25, hybrid reciprocal-rank fusion, inline citations |
 | `embeddings.py` | Optional sentence-transformers backend behind the `embed_fn` interface (lazy import, batch encoding, dimension checks) plus `compare_embedding_backends()` to score backends on the same golden cases |

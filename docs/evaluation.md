@@ -92,14 +92,41 @@ latency; sentence-transformers = 1.000 at 30.7 ms. Six cases prove the
 method and show the paraphrase gap, nothing more — a recommendation would
 need a larger labelled set from real failure examples.
 
+## Comparing the heuristic against a judge
+
+`compare_groundedness_judges()` in `extensions/agent_gateway_ext/judge.py`
+scores the same answers with the citation/overlap heuristic and with any
+external judge callable — an LLM-as-judge, or a lookup of human labels:
+
+```python
+from agent_gateway_ext.judge import JudgeCase, compare_groundedness_judges
+
+report = compare_groundedness_judges(
+    [JudgeCase("paraphrase", answer, source_texts)],
+    judge_fn,  # (answer, source_texts) -> float in [0, 1] or {"score", "reason"}
+)
+print(report.to_markdown())       # agreement rate, mean |diff|, per-case table
+print(report.disagreements)       # worst-first human-review queue
+```
+
+`python examples/compare_judges.py` runs it with a scripted judge (no
+network): a correct paraphrase with no citation scores 0.05 on the heuristic
+and 0.90 with the judge, so it lands in the review queue — exactly the
+failure mode the heuristic is known for. Out-of-range judge scores (e.g. 7
+on a 1–10 scale) raise instead of being clamped, because a scale mismatch
+is a wiring bug the comparison should surface, not hide. Neither scorer is
+ground truth; agreement is a reason to trust the cheap signal a little
+more, and disagreement is a reason to look, not a verdict.
+
 ## Honest limits
 
 - **Groundedness is a heuristic, not a judge.** Citation presence plus token
   overlap will reward an answer that copies source words without being
   correct, and penalise a correct paraphrase. It is useful as a regression
   signal across runs of the *same* system; it is not evidence of factuality
-  on its own. Validating it against human labels (and comparing with an
-  LLM-as-judge) is tracked in the [roadmap](../ROADMAP.md).
+  on its own. The judge comparison above measures where it diverges from
+  an external judge; validating either against human labels still needs
+  labelled data this personal project does not have.
 - **Precision@k needs labelled relevance.** With a handful of golden cases
   the mean moves in coarse steps. The metric gets more trustworthy as cases
   are added from real failure examples.

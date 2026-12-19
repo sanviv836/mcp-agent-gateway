@@ -7,9 +7,6 @@ before it exists.
 
 ## Next
 
-- [ ] **LLM-as-judge groundedness comparison** — score the same golden cases
-  with the current citation/overlap heuristic and an LLM judge, and report
-  where they disagree instead of assuming either is ground truth.
 - [ ] **CI workflow** — run the full `pytest -v` suite on push and pull
   request so the test count in the README is enforced, not just stated.
 - [ ] **Docker Compose demo** — one command to bring up the gateway, mock
@@ -34,6 +31,13 @@ before it exists.
   harness, human-in-the-loop approvals with audit log, observability.
 - [x] Runnable end-to-end demo (`examples/demo.py`) and architecture /
   evaluation documentation (`docs/`).
+- [x] Judge comparison — `compare_groundedness_judges()` in
+  `extensions/agent_gateway_ext/judge.py` scores the same answers with the
+  citation/overlap heuristic and any external judge callable (LLM-as-judge
+  or human labels), reporting agreement rate and a disagreement queue for
+  human review; neither scorer is treated as ground truth, and out-of-range
+  judge scores are rejected instead of clamped. Demo:
+  `python examples/compare_judges.py` (scripted judge, no network).
 - [x] Sentence-transformers embedding option — optional backend in
   `extensions/agent_gateway_ext/embeddings.py` behind the `embed_fn`
   interface, TF-IDF kept as the dependency-free default, with

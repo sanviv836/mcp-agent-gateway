@@ -38,6 +38,17 @@ demonstration, not a benchmark claim.
 python examples/compare_embeddings.py
 ```
 
+## `compare_judges.py`
+
+Scores the same answers with the citation/overlap groundedness heuristic and
+a scripted stand-in judge, printing the agreement report and the
+disagreement review queue. Swap the scripted judge for a real LLM-as-judge
+callable to run the identical comparison against a model.
+
+```bash
+python examples/compare_judges.py
+```
+
 The documents and tool calls in the demo are synthetic. This is a personal
 project demonstrating production patterns with mock providers — see the
 "Honest scope" section of the main [README](../README.md).
