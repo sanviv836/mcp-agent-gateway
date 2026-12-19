@@ -86,6 +86,12 @@ from it. The point is that the swap is measured on labelled cases —
 including paraphrase queries with no keyword overlap, where TF-IDF scores
 zero by construction — before it is adopted.
 
+Measured on that example corpus (5 documents, 6 cases, k=1, Dec 19, 2026,
+`all-MiniLM-L6-v2` on CPU): TF-IDF mean precision@1 = 0.500 at 0.2 ms mean
+latency; sentence-transformers = 1.000 at 30.7 ms. Six cases prove the
+method and show the paraphrase gap, nothing more — a recommendation would
+need a larger labelled set from real failure examples.
+
 ## Honest limits
 
 - **Groundedness is a heuristic, not a judge.** Citation presence plus token
