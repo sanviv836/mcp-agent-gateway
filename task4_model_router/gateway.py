@@ -45,6 +45,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Resilient LLM Gateway", lifespan=lifespan)
 
 
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
+
 def gateway_error(
     *,
     status_code: int,

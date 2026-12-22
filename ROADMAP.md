@@ -9,8 +9,6 @@ before it exists.
 
 - [ ] **CI workflow** — run the full `pytest -v` suite on push and pull
   request so the test count in the README is enforced, not just stated.
-- [ ] **Docker Compose demo** — one command to bring up the gateway, mock
-  downstream, and mock providers from `DEMO.md` instead of three terminals.
 
 ## Later
 
@@ -43,3 +41,9 @@ before it exists.
   interface, TF-IDF kept as the dependency-free default, with
   `compare_embedding_backends()` and `examples/compare_embeddings.py` to
   score both on the same golden cases before recommending either.
+- [x] Docker Compose demo — `docker compose up --build` starts all three
+  gateways plus their mock upstreams on the `DEMO.md` ports, healthcheck-
+  gated (`/healthz` on every service, `depends_on: service_healthy`),
+  upstream URLs via the same env vars the code reads locally.
+  `tests/test_docker_compose.py` checks the wiring against the code so it
+  cannot rot silently when a module or env var is renamed.

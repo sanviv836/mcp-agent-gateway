@@ -6,3 +6,5 @@ httpx>=0.27
 aiosqlite>=0.20
 pytest>=8.0
 pytest-asyncio>=0.24
+# Parses docker-compose.yml in tests/test_docker_compose.py (wiring-drift guard).
+pyyaml>=6.0

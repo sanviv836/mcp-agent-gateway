@@ -12,6 +12,12 @@ from task3_llm_guardrail.redactor import StreamingPIIRedactor
 
 app = FastAPI(title="Streaming LLM Guardrail Gateway")
 
+
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
 PROVIDER_URL = os.getenv(
     "LLM_PROVIDER_URL",
     "http://127.0.0.1:9100/v1/chat/completions",

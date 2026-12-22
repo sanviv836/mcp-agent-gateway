@@ -1,0 +1,122 @@
+# One-command demo: `docker compose up --build`
+#
+# Brings up the three gateways from DEMO.md plus their mock upstreams,
+# instead of seven terminals. Ports match DEMO.md exactly, so every curl
+# example there works unchanged against the containers. Gateways find
+# their upstreams through the same environment variables the code already
+# reads (MCP_DOWNSTREAM_URL, LLM_PROVIDER_URL, PRIMARY_MODEL_URL,
+# BACKUP_MODEL_URL) — only the hostnames change, from 127.0.0.1 to the
+# Compose service names. Mock providers and demo credentials only.
+
+x-demo-service: &demo-service
+  build: .
+  restart: "no"
+
+services:
+  # --- Task 2: MCP security gateway + mock downstream -------------------
+  mock-downstream:
+    <<: *demo-service
+    command: ["uvicorn", "task2_mcp_gateway.mock_downstream:app", "--host", "0.0.0.0", "--port", "9000"]
+    ports:
+      - "9000:9000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  mcp-gateway:
+    <<: *demo-service
+    command: ["uvicorn", "task2_mcp_gateway.gateway:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MCP_DOWNSTREAM_URL: "http://mock-downstream:9000/mcp"
+    ports:
+      - "8000:8000"
+    depends_on:
+      mock-downstream:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  # --- Task 3: streaming PII guardrail + mock provider ------------------
+  mock-provider:
+    <<: *demo-service
+    command: ["uvicorn", "task3_llm_guardrail.mock_provider:app", "--host", "0.0.0.0", "--port", "9100"]
+    ports:
+      - "9100:9100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9100/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  guardrail-gateway:
+    <<: *demo-service
+    command: ["uvicorn", "task3_llm_guardrail.gateway:app", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      LLM_PROVIDER_URL: "http://mock-provider:9100/v1/chat/completions"
+    ports:
+      - "8100:8100"
+    depends_on:
+      mock-provider:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  # --- Task 4: model router + mock primary/backup providers -------------
+  primary-provider:
+    <<: *demo-service
+    command: ["uvicorn", "task4_model_router.primary_provider:app", "--host", "0.0.0.0", "--port", "9200"]
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9200/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  backup-provider:
+    <<: *demo-service
+    command: ["uvicorn", "task4_model_router.backup_provider:app", "--host", "0.0.0.0", "--port", "9300"]
+    ports:
+      - "9300:9300"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9300/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  model-router:
+    <<: *demo-service
+    command: ["uvicorn", "task4_model_router.gateway:app", "--host", "0.0.0.0", "--port", "8200"]
+    environment:
+      PRIMARY_MODEL_URL: "http://primary-provider:9200/v1/chat/completions"
+      BACKUP_MODEL_URL: "http://backup-provider:9300/v1/chat/completions"
+      # SQLite rate-limit state lives in the container's /tmp and resets
+      # when the container is recreated — fine for a demo, stated openly.
+      RATE_LIMIT_DB: "/tmp/gateway.db"
+    ports:
+      - "8200:8200"
+    depends_on:
+      primary-provider:
+        condition: service_healthy
+      backup-provider:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/healthz', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s

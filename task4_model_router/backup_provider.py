@@ -3,6 +3,12 @@ from fastapi import FastAPI
 app = FastAPI(title="Mock Backup Model Provider")
 
 
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
+
 @app.post("/v1/chat/completions")
 async def completions():
     return {

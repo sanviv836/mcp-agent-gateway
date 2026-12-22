@@ -4,11 +4,32 @@ Personal project, mock providers, local demo credentials only.
 Run from repo root after: `python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
 
 
+## One-command alternative — Docker Compose
+
+Instead of starting each service in its own terminal below:
+
+```bash
+docker compose up --build
+```
+
+That builds one image (`Dockerfile`, non-root user) and starts all seven
+services — the three gateways (8000/8100/8200) and their mock upstreams
+(9000/9100/9200/9300) — on the same ports this guide uses, so every curl
+example below works unchanged. Gateways wait for their upstreams'
+`/healthz` healthchecks (`depends_on: condition: service_healthy`) and
+find them through the same env vars the code reads locally
+(`MCP_DOWNSTREAM_URL`, `LLM_PROVIDER_URL`, `PRIMARY_MODEL_URL`,
+`BACKUP_MODEL_URL`); only the hostnames change. The model router's
+SQLite rate-limit DB lives in the container's `/tmp` and resets when the
+container is recreated. Stop with `docker compose down`.
+`tests/test_docker_compose.py` guards the wiring (service names, env
+vars, ports) without needing Docker.
+
 ## 0:00–0:45 — Tests first (credibility)
 ```bash
 pytest -v
 ```
-Expected: 61 tests pass (gateway/router suites + 30 extension tests).
+Expected: 89 tests pass (gateway/router suites + 38 extension tests + 20 Compose wiring tests).
 Say: "Every layer — validation, authorization, redaction, rate limiting, fallback, RAG, eval, HITL — has tests for its failure mode, not just the happy path."
 
 ## 0:45–1:30 — MCP server validation (Task 1)

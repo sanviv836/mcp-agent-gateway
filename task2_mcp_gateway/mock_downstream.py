@@ -3,6 +3,12 @@ from fastapi import FastAPI, Request
 app = FastAPI(title="Mock Downstream MCP Server")
 
 
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
+
 @app.post("/mcp")
 async def mcp(request: Request):
     payload = await request.json()

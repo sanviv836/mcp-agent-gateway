@@ -7,6 +7,12 @@ from fastapi.responses import StreamingResponse
 app = FastAPI(title="Mock Streaming LLM Provider")
 
 
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
+
 def sse_delta(text: str) -> str:
     event = {"choices": [{"delta": {"content": text}}]}
     return f"data: {json.dumps(event)}\n\n"

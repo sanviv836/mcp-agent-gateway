@@ -9,6 +9,12 @@ from fastapi.responses import JSONResponse, Response
 
 app = FastAPI(title="MCP Security Gateway")
 
+
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
 DOWNSTREAM_URL = os.getenv("MCP_DOWNSTREAM_URL", "http://127.0.0.1:9000/mcp")
 
 # Demo-only credentials. Production should validate signed bearer tokens/JWTs.

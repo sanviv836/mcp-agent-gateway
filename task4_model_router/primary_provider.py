@@ -6,6 +6,12 @@ from fastapi.responses import JSONResponse
 app = FastAPI(title="Mock Primary Model Provider")
 
 
+@app.get("/healthz")
+async def healthz():
+    """Liveness probe used by the Docker Compose healthchecks."""
+    return {"status": "ok"}
+
+
 @app.post("/v1/chat/completions")
 async def completions(request: Request):
     payload = await request.json()

@@ -16,8 +16,8 @@ Personal project demonstrating production-style patterns for LLM agents: MCP too
 | RAG + evaluation | `extensions/agent_gateway_ext/rag.py`, `evaluation.py` | BM25 + TF-IDF reciprocal-rank fusion with citations; precision@k and groundedness on a golden set |
 | HITL + observability | `extensions/agent_gateway_ext/hitl.py`, `observability.py` | Risk-tiered approval gate with append-only audit log; spans plus p95/latency/cost metrics |
 
-**Tests:** 69 passing — gateway/router suites plus 38 extension tests, all run by one `pytest -v` from the repo root.
-**Demo:** run `python examples/demo.py` for a no-network end-to-end walkthrough, or see [DEMO.md](DEMO.md) for the 5-minute guided version. Design notes live in [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md); planned work is in [ROADMAP.md](ROADMAP.md).
+**Tests:** 89 passing — gateway/router suites, 38 extension tests, and 20 Docker Compose wiring/healthcheck tests, all run by one `pytest -v` from the repo root.
+**Demo:** run `python examples/demo.py` for a no-network end-to-end walkthrough, `docker compose up --build` to bring up all three gateways plus their mock upstreams in one command, or see [DEMO.md](DEMO.md) for the 5-minute guided version. Design notes live in [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md); planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
 
@@ -83,8 +83,13 @@ mcp-agent-gateway/
 ├── extensions/
 │   ├── agent_gateway_ext/   # evaluation, guardrails, RAG, HITL, observability
 │   └── tests/
+├── tests/
+│   └── test_docker_compose.py  # Compose wiring-drift guard, no Docker needed
+├── .dockerignore
 ├── .gitignore
 ├── DEMO.md
+├── docker-compose.yml
+├── Dockerfile
 ├── LICENSE
 ├── pytest.ini
 ├── requirements.txt
