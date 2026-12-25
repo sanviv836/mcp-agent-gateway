@@ -14,8 +14,6 @@ before it exists.
 
 - [ ] **Persistent vector store** — optional on-disk index so retrieval
   survives restarts, with the in-memory index kept for tests.
-- [ ] **Structured audit-log viewer** — small CLI to filter the HITL audit
-  JSONL by tool, risk level, and decision.
 - [ ] **Per-tenant cost dashboard data** — export the observability metrics
   summary as JSON for charting route-level latency and cost.
 - [ ] **More golden cases** — grow the evaluation set from failure examples,
@@ -41,6 +39,12 @@ before it exists.
   interface, TF-IDF kept as the dependency-free default, with
   `compare_embedding_backends()` and `examples/compare_embeddings.py` to
   score both on the same golden cases before recommending either.
+- [x] Structured audit-log viewer — `extensions/agent_gateway_ext/audit_viewer.py`
+  filters the HITL audit JSONL by tool, risk level, and decision
+  (`--tool/--risk/--decision/--event`, `--json`, `--summary`). Decided
+  entries carry no risk field, so risk filtering joins on `request_id`
+  with the submitted entry instead of dropping human decisions;
+  malformed lines fail with a line number rather than being skipped.
 - [x] Docker Compose demo — `docker compose up --build` starts all three
   gateways plus their mock upstreams on the `DEMO.md` ports, healthcheck-
   gated (`/healthz` on every service, `depends_on: service_healthy`),

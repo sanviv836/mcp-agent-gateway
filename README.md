@@ -16,7 +16,7 @@ Personal project demonstrating production-style patterns for LLM agents: MCP too
 | RAG + evaluation | `extensions/agent_gateway_ext/rag.py`, `evaluation.py` | BM25 + TF-IDF reciprocal-rank fusion with citations; precision@k and groundedness on a golden set |
 | HITL + observability | `extensions/agent_gateway_ext/hitl.py`, `observability.py` | Risk-tiered approval gate with append-only audit log; spans plus p95/latency/cost metrics |
 
-**Tests:** 89 passing — gateway/router suites, 38 extension tests, and 20 Docker Compose wiring/healthcheck tests, all run by one `pytest -v` from the repo root.
+**Tests:** 97 passing — gateway/router suites, 46 extension tests, and 20 Docker Compose wiring/healthcheck tests, all run by one `pytest -v` from the repo root.
 **Demo:** run `python examples/demo.py` for a no-network end-to-end walkthrough, `docker compose up --build` to bring up all three gateways plus their mock upstreams in one command, or see [DEMO.md](DEMO.md) for the 5-minute guided version. Design notes live in [docs/architecture.md](docs/architecture.md) and [docs/evaluation.md](docs/evaluation.md); planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
@@ -601,6 +601,7 @@ no extra dependencies.
 | `rag.py` | Chunking with overlap, TF-IDF vector retrieval (injectable `embed_fn`), BM25, hybrid reciprocal-rank fusion, inline citations |
 | `embeddings.py` | Optional sentence-transformers backend behind the `embed_fn` interface (lazy import, batch encoding, dimension checks) plus `compare_embedding_backends()` to score backends on the same golden cases |
 | `hitl.py` | Tool risk classification, human approval gate for high-risk tool calls, append-only audit log (JSONL) |
+| `audit_viewer.py` | CLI to filter the audit JSONL by tool, risk, and decision; decided entries (which carry no risk field) are joined to their submitted entry on `request_id`, and malformed lines fail with a line number instead of being skipped |
 | `observability.py` | Structured per-request tracing (spans per retrieval/guardrail/tool/model step), metrics summary (error rate, mean/p95 latency, tokens, cost) |
 
 ## Architecture
@@ -613,6 +614,13 @@ Client -> Guardrails (input validation, injection, PII)
        -> Model router (rate limiting, fallback)
        -> Guardrails (output policy, citations, PII)
        -> Observability (traces, metrics) + Evaluation harness (offline)
+```
+
+## View the audit log
+
+```bash
+PYTHONPATH=extensions python -m agent_gateway_ext.audit_viewer audit.jsonl --risk high --decision rejected
+PYTHONPATH=extensions python -m agent_gateway_ext.audit_viewer audit.jsonl --tool refund --json
 ```
 
 ## Run the extension tests
